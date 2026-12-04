@@ -1,4 +1,4 @@
-const CACHE = 'hb13-v15-00-3';
+const CACHE = 'hb13-v15-01-0';
 
 self.addEventListener('install', e => {
   e.waitUntil(

@@ -1986,7 +1986,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
   </div>
   <h1 class="auth-title">HomeBull</h1>
   <p class="auth-sub">Il tuo vault personale, sempre cifrato</p>
-  <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:-8px;margin-bottom:4px;letter-spacing:0.05em;">v15.0.3</div>
+  <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:-8px;margin-bottom:4px;letter-spacing:0.05em;">v15.1.0</div>
   <div class="auth-card">
 
     <!-- STEP 3: PIN MASTER -->
@@ -2057,7 +2057,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
         <div class="sidebar-logo-text">HomeBull</div>
         <div>
           <div class="sidebar-logo-ver">Pro v13</div>
-          <div class="sidebar-logo-ver" style="color:var(--accent);font-size:9px;">v15.0.3</div>
+          <div class="sidebar-logo-ver" style="color:var(--accent);font-size:9px;">v15.1.0</div>
         </div>
       </div>
     </div>
@@ -2161,7 +2161,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
         </div>
         <div style="position:relative;margin:10px 0 18px;">
           <div onclick="toggleSyncDropdown()" style="display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:3px 10px;cursor:pointer;">
-            <span style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:0.04em;" id="home-version-badge">v15.0.3</span><span id="sync-time-badge" style="font-size:10px;color:var(--text3);margin-left:8px;"></span>
+            <span style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:0.04em;" id="home-version-badge">v15.1.0</span><span id="sync-time-badge" style="font-size:10px;color:var(--text3);margin-left:8px;"></span>
             <span style="font-size:9px;color:var(--text3);margin-left:2px;">▾</span>
           </div>
           <div id="sync-dropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:50;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:240px;box-shadow:0 8px 24px rgba(0,0,0,0.3);">
@@ -3118,7 +3118,7 @@ let _autolockTimer   = null;
 
 // ── State ──────────────────────────────────────────────────
 const HB = {
-  version: 'v15.0.3',
+  version: 'v15.1.0',
   currentTab: 'home',
   authState: 'pin-setup', // pin-setup | pin-login
   user: null,           // { email, uid }
@@ -3491,12 +3491,13 @@ async function verifyPIN(pin) {
 }
 
 // ── Crypto ─────────────────────────────────────────────────
-async function deriveKey(pin, salt) {
+const HB_KDF_OLD = 200000, HB_KDF_NEW = 600000; // i backup nuovi dichiarano 'iter'; quelli vecchi (senza) restano a 200000
+async function deriveKey(pin, salt, iter) {
   const km = await crypto.subtle.importKey(
     'raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']
   );
   return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt, iterations: 200000, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt, iterations: iter || HB_KDF_OLD, hash: 'SHA-256' },
     km, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']
   );
 }
@@ -4636,8 +4637,8 @@ function hbEmergencyPrint(v) {
 }
 
 // ═══ v14.8: generatore password migliorato + compilazione guidata ═══
-const _HB_WORDS = 'albero amico arancia barca bosco brezza cammino candela cielo cinema collina cometa corallo cuore delfino dolce estate falco farfalla fiore fiume foglia fuoco gatto giardino grano isola lago luna mare miele montagna nuvola oceano onda orso pane pesce pioggia ponte porto prato quercia radice rosa sabbia sentiero sole stella strada tavolo tempesta tigre torre vento villa viola volpe zaffiro zucchero aquila bandiera castello cavallo cometa drago erba fragola gelato lampada limone mela nebbia orizzonte pianeta ruscello scoglio tramonto uccello valle vulcano argento bambola cascata diamante farina giungla incanto lanterna mulino navigare pesca razzo saggio tesoro unico vela zenzero'.split(' ');
-function hbGenOpts() { let o = {}; try { o = JSON.parse(localStorage.getItem('hb_gen_opts') || '{}') || {}; } catch (e) {} return Object.assign({ mode: 'rand', len: 18, up: true, lo: true, di: true, sy: true, amb: false, words: 4 }, o); }
+const _HB_WORDS = 'abaco abbaglio abbinato abete abisso abolire abrasivo abrogato accadere accenno accusato acetone achille acido acqua acre acrilico acrobata acuto adagio addebito addome adeguato aderire adipe adottare adulare affabile affetto affisso affranto aforisma afoso africano agave agente agevole aggancio agire agitare agonismo agricolo agrumeto aguzzo alabarda alato albatro alberato albo albume alce alcolico alettone alfa algebra aliante alibi alimento allagato allegro allievo allodola allusivo almeno alogeno alpaca alpestre altalena alterno alticcio altrove alunno alveolo alzare amalgama amanita amarena ambito ambrato ameba america ametista amico ammasso ammenda ammirare ammonito amore ampio ampliare amuleto anacardo anagrafe analista anarchia anatra anca ancella ancora andare andrea anello angelo angolare angusto anima annegare annidato anno annuncio anonimo anticipo anzi apatico apertura apode apparire appetito appoggio approdo appunto aprile arabica arachide aragosta araldica arancio aratura arazzo arbitro archivio ardito arenile argento argine arguto aria armonia arnese arredato arringa arrosto arsenico arso artefice arzillo asciutto ascolto asepsi asettico asfalto asino asola aspirato aspro assaggio asse assoluto assurdo asta astenuto astice astratto atavico ateismo atomico atono attesa attivare attorno attrito attuale ausilio austria autista autonomo autunno avanzato avere avvenire avviso avvolgere azione azoto azzimo azzurro babele baccano bacino baco badessa badilata bagnato baita balcone baldo balena ballata balzano bambino bandire baraonda barbaro barca baritono barlume barocco basilico basso batosta battuto baule bava bavosa becco beffa belgio belva benda benevole benigno benzina bere berlina beta bibita bici bidone bifido biga bilancia bimbo binocolo biologo bipede bipolare birbante birra biscotto bisesto bisnonno bisonte bisturi bizzarro blando blatta bollito bonifico bordo bosco botanico bottino bozzolo braccio bradipo brama branca bravura bretella brevetto brezza briglia brillante brindare broccolo brodo bronzina brullo bruno bubbone buca budino buffone buio bulbo buono burlone burrasca bussola busta cadetto caduco calamaro calcolo calesse calibro calmo caloria cambusa camerata camicia cammino camola campale canapa candela cane canino canotto cantina capace capello capitolo capogiro cappero capra capsula carapace carcassa cardo carisma carovana carretto cartolina casaccio cascata caserma caso cassone castello casuale catasta catena catrame cauto cavillo cedibile cedrata cefalo celebre cellulare cena cenone centesimo ceramica cercare certo cerume cervello cesoia cespo ceto chela chiaro chicca chiedere chimera china chirurgo chitarra ciao ciclismo cifrare cigno cilindro ciottolo circa cirrosi citrico cittadino ciuffo civetta civile classico clinica cloro cocco codardo codice coerente cognome collare colmato colore colposo coltivato colza coma cometa commando comodo computer comune conciso condurre conferma congelare coniuge connesso conoscere consumo continuo convegno coperto copione coppia copricapo corazza cordata coricato cornice corolla corpo corredo corsia cortese cosmico costante cottura covato cratere cravatta creato credere cremoso crescita creta criceto crinale crisi critico croce cronaca crostata cruciale crusca cucire cuculo cugino cullato cupola curatore cursore curvo cuscino custode dado daino dalmata damerino daniela dannoso danzare datato davanti davvero debutto decennio deciso declino decollo decreto dedicato definito deforme degno delegare delfino delirio delta demenza denotato dentro deposito derapata derivare deroga descritto deserto desiderio desumere detersivo devoto diametro dicembre diedro difeso diffuso digerire digitale diluvio dinamico dinnanzi dipinto diploma dipolo diradare dire dirotto dirupo disagio discreto disfare disgelo disposto distanza disumano dito divano divelto dividere divorato doblone docente doganale dogma dolce domato domenica dominare dondolo dono dormire dote dottore dovuto dozzina drago druido dubbio dubitare ducale duna duomo duplice duraturo ebano eccesso ecco eclissi economia edera edicola edile editoria educare egemonia egli egoismo egregio elaborato elargire elegante elencato eletto elevare elfico elica elmo elsa eluso emanato emblema emesso emiro emotivo emozione empirico emulo endemico enduro energia enfasi enoteca entrare enzima epatite epilogo episodio epocale eppure equatore erario erba erboso erede eremita erigere ermetico eroe erosivo errante esagono esame esanime esaudire esca esempio esercito esibito esigente esistere esito esofago esortato esoso espanso espresso essenza esso esteso estimare estonia estroso esultare etilico etnico etrusco etto euclideo europa evaso evidenza evitato evoluto evviva fabbrica faccenda fachiro falco famiglia fanale fanfara fango fantasma fare farfalla farinoso farmaco fascia fastoso fasullo faticare fato favoloso febbre fecola fede fegato felpa feltro femmina fendere fenomeno fermento ferro fertile fessura festivo fetta feudo fiaba fiducia fifa figurato filo finanza finestra finire fiore fiscale fisico fiume flacone flamenco flebo flemma florido fluente fluoro fobico focaccia focoso foderato foglio folata folclore folgore fondente fonetico fonia fontana forbito forchetta foresta formica fornaio foro fortezza forzare fosfato fosso fracasso frana frassino fratello freccetta frenata fresco frigo frollino fronde frugale frutta fucilata fucsia fuggente fulmine fulvo fumante fumetto fumoso fune funzione fuoco furbo furgone furore fuso futile gabbiano gaffe galateo gallina galoppo gambero gamma garanzia garbo garofano garzone gasdotto gasolio gastrico gatto gaudio gazebo gazzella geco gelatina gelso gemello gemmato gene genitore gennaio genotipo gergo ghepardo ghiaccio ghisa giallo gilda ginepro giocare gioiello giorno giove girato girone gittata giudizio giurato giusto globulo glutine gnomo gobba golf gomito gommone gonfio gonna governo gracile grado grafico grammo grande grattare gravoso grazia greca gregge grifone grigio grinza grotta gruppo guadagno guaio guanto guardare gufo guidare ibernato icona identico idillio idolo idra idrico idrogeno igiene ignaro ignorato ilare illeso illogico illudere imballo imbevuto imbocco imbuto immane immerso immolato impacco impeto impiego importo impronta inalare inarcare inattivo incanto incendio inchino incisivo incluso incontro incrocio incubo indagine india indole inedito infatti infilare inflitto ingaggio ingegno inglese ingordo ingrosso innesco inodore inoltrare inondato insano insetto insieme insonnia insulina intasato intero intonaco intuito inumidire invalido invece invito iperbole ipnotico ipotesi ippica iride irlanda ironico irrigato irrorare isolato isotopo isterico istituto istrice italia iterare labbro labirinto lacca lacerato lacrima lacuna laddove lago lampo lancetta lanterna lardoso larga laringe lastra latenza latino lattuga lavagna lavoro legale leggero lembo lentezza lenza leone lepre lesivo lessato lesto letterale leva levigato libero lido lievito lilla limatura limitare limpido lineare lingua liquido lira lirica lisca lite litigio livrea locanda lode logica lombare londra longevo loquace lorenzo loto lotteria luce lucidato lumaca luminoso lungo lupo luppolo lusinga lusso lutto macabro macchina macero macinato madama magico maglia magnete magro maiolica malafede malgrado malinteso malsano malto malumore mana mancia mandorla mangiare manifesto mannaro manovra mansarda mantide manubrio mappa maratona marcire maretta marmo marsupio maschera massaia mastino materasso matricola mattone maturo mazurca meandro meccanico mecenate medesimo meditare mega melassa melis melodia meninge meno mensola mercurio merenda merlo meschino mese messere mestolo metallo metodo mettere miagolare mica micelio michele microbo midollo miele migliore milano milite mimosa minerale mini minore mirino mirtillo miscela missiva misto misurare mitezza mitigare mitra mittente mnemonico modello modifica modulo mogano mogio mole molosso monastero monco mondina monetario monile monotono monsone montato monviso mora mordere morsicato mostro motivato motosega motto movenza movimento mozzo mucca mucosa muffa mughetto mugnaio mulatto mulinello multiplo mummia munto muovere murale musa muscolo musica mutevole muto nababbo nafta nanometro narciso narice narrato nascere nastrare naturale nautica naviglio nebulosa necrosi negativo negozio nemmeno neofita neretto nervo nessuno nettuno neutrale neve nevrotico nicchia ninfa nitido nobile nocivo nodo nome nomina nordico normale norvegese nostrano notare notizia notturno novella nucleo nulla numero nuovo nutrire nuvola nuziale oasi obbedire obbligo obelisco oblio obolo obsoleto occasione occhio occidente occorrere occultare ocra oculato odierno odorare offerta offrire offuscato oggetto oggi ognuno olandese olfatto oliato oliva ologramma oltre omaggio ombelico ombra omega omissione ondoso onere onice onnivoro onorevole onta operato opinione opposto oracolo orafo ordine orecchino orefice orfano organico origine orizzonte orma ormeggio ornativo orologio orrendo orribile ortensia ortica orzata orzo osare oscurare osmosi ospedale ospite ossa ossidare ostacolo oste otite otre ottagono ottimo ottobre ovale ovest ovino oviparo ovocito ovunque ovviare ozio pacchetto pace pacifico padella padrone paese paga pagina palazzina palesare pallido palo palude pandoro pannello paolo paonazzo paprica parabola parcella parere pargolo pari parlato parola partire parvenza parziale passivo pasticca patacca patologia pattume pavone peccato pedalare pedonale peggio peloso penare pendice penisola pennuto penombra pensare pentola pepe pepita perbene percorso perdonato perforare pergamena periodo permesso perno perplesso persuaso pertugio pervaso pesatore pesista peso pestifero petalo pettine petulante pezzo piacere pianta piattino piccino picozza piega pietra piffero pigiama pigolio pigro pila pilifero pillola pilota pimpante pineta pinna pinolo pioggia piombo piramide piretico pirite pirolisi pitone pizzico placebo planare plasma platano plenario pochezza poderoso podismo poesia poggiare polenta poligono pollice polmonite polpetta polso poltrona polvere pomice pomodoro ponte popoloso porfido poroso porpora porre portata posa positivo possesso postulato potassio potere pranzo prassi pratica precluso predica prefisso pregiato prelievo premere prenotare preparato presenza pretesto prevalso prima principe privato problema procura produrre profumo progetto prolunga promessa pronome proposta proroga proteso prova prudente prugna prurito psiche pubblico pudica pugilato pugno pulce pulito pulsante puntare pupazzo pupilla puro quadro qualcosa quasi querela quota raccolto raddoppio radicale radunato raffica ragazzo ragione ragno ramarro ramingo ramo randagio rantolare rapato rapina rappreso rasatura raschiato rasente rassegna rastrello rata ravveduto reale recepire recinto recluta recondito recupero reddito redimere regalato registro regola regresso relazione remare remoto renna replica reprimere reputare resa residente responso restauro rete retina retorica rettifica revocato riassunto ribadire ribelle ribrezzo ricarica ricco ricevere riciclato ricordo ricreduto ridicolo ridurre rifasare riflesso riforma rifugio rigare rigettato righello rilassato rilevato rimanere rimbalzo rimedio rimorchio rinascita rincaro rinforzo rinnovo rinomato rinsavito rintocco rinuncia rinvenire riparato ripetuto ripieno riportare ripresa ripulire risata rischio riserva risibile riso rispetto ristoro risultato risvolto ritardo ritegno ritmico ritrovo riunione riva riverso rivincita rivolto rizoma roba robotico robusto roccia roco rodaggio rodere roditore rogito rollio romantico rompere ronzio rosolare rospo rotante rotondo rotula rovescio rubizzo rubrica ruga rullino rumine rumoroso ruolo rupe russare rustico sabato sabbiare sabotato sagoma salasso saldatura salgemma salivare salmone salone saltare saluto salvo sapere sapido saporito saraceno sarcasmo sarto sassoso satellite satira satollo saturno savana savio saziato sbadiglio sbalzo sbancato sbarra sbattere sbavare sbendare sbirciare sbloccato sbocciato sbrinare sbruffone sbuffare scabroso scadenza scala scambiare scandalo scapola scarso scatenare scavato scelto scenico scettro scheda schiena sciarpa scienza scindere scippo sciroppo scivolo sclerare scodella scolpito scomparto sconforto scoprire scorta scossone scozzese scriba scrollare scrutinio scuderia scultore scuola scuro scusare sdebitare sdoganare seccatura secondo sedano seggiola segnalato segregato seguito selciato selettivo sella selvaggio semaforo sembrare seme seminato sempre senso sentire sepolto sequenza serata serbato sereno serio serpente serraglio servire sestina setola settimana sfacelo sfaldare sfamato sfarzoso sfaticato sfera sfida sfilato sfinge sfocato sfoderare sfogo sfoltire sforzato sfratto sfruttato sfuggito sfumare sfuso sgabello sgarbato sgonfiare sgorbio sgrassato sguardo sibilo siccome sierra sigla signore silenzio sillaba simbolo simpatico simulato sinfonia singolo sinistro sino sintesi sinusoide sipario sisma sistole situato slitta slogatura sloveno smarrito smemorato smentito smeraldo smilzo smontare smottato smussato snellire snervato snodo sobbalzo sobrio soccorso sociale sodale soffitto sogno soldato solenne solido sollazzo solo solubile solvente somatico somma sonda sonetto sonnifero sopire soppeso sopra sorgere sorpasso sorriso sorso sorteggio sorvolato sospiro sosta sottile spada spalla spargere spatola spavento spazzola specie spedire spegnere spelatura speranza spessore spettrale spezzato spia spigoloso spillato spinoso spirale splendido sportivo sposo spranga sprecare spronato spruzzo spuntino squillo sradicare srotolato stabile stacco staffa stagnare stampato stantio starnuto stasera statuto stelo steppa sterzo stiletto stima stirpe stivale stizzoso stonato storico strappo stregato stridulo strozzare strutto stuccare stufo stupendo subentro succoso sudore suggerito sugo sultano suonare superbo supporto surgelato surrogato sussurro sutura svagare svedese sveglio svelare svenuto svezia sviluppo svista svizzera svolta svuotare tabacco tabulato tacciare taciturno tale talismano tampone tannino tara tardivo targato tariffa tarpare tartaruga tasto tattico taverna tavolata tazza teca tecnico telefono temerario tempo temuto tendone tenero tensione tentacolo teorema terme terrazzo terzetto tesi tesserato testato tetro tettoia tifare tigella timbro tinto tipico tipografo tiraggio tiro titanio titolo titubante tizio tizzone toccare tollerare tolto tombola tomo tonfo tonsilla topazio topologia toppa torba tornare torrone tortora toscano tossire tostatura totano trabocco trachea trafila tragedia tralcio tramonto transito trapano trarre trasloco trattato trave treccia tremolio trespolo tributo tricheco trifoglio trillo trincea trio tristezza triturato trivella tromba trono troppo trottola trovare truccato tubatura tuffato tulipano tumulto tunisia turbare turchino tuta tutela ubicato uccello uccisore udire uditivo uffa ufficio uguale ulisse ultimato umano umile umorismo uncinetto ungere ungherese unicorno unificato unisono unitario unte uovo upupa uragano urgenza urlo usanza usato uscito usignolo usuraio utensile utilizzo utopia vacante vaccinato vagabondo vagliato valanga valgo valico valletta valoroso valutare valvola vampata vangare vanitoso vano vantaggio vanvera vapore varano varcato variante vasca vedetta vedova veduto vegetale veicolo velcro velina velluto veloce venato vendemmia vento verace verbale vergogna verifica vero verruca verticale vescica vessillo vestale veterano vetrina vetusto viandante vibrante vicenda vichingo vicinanza vidimare vigilia vigneto vigore vile villano vimini vincitore viola vipera virgola virologo virulento viscoso visione vispo vissuto visura vita vitello vittima vivanda vivido viziare voce voga volatile volere volpe voragine vulcano zampogna zanna zappato zattera zavorra zefiro zelante zelo zenzero zerbino zibetto zinco zircone zitto zolla zotico zucchero zufolo zulu zuppa'.split(' '); // 2048 parole (lista BIP39 italiana): 11 bit per parola
+function hbGenOpts() { let o = {}; try { o = JSON.parse(localStorage.getItem('hb_gen_opts') || '{}') || {}; } catch (e) {} return Object.assign({ mode: 'rand', len: 18, up: true, lo: true, di: true, sy: true, amb: false, words: 5 }, o); }
 function hbRnd(n) { const a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; let x; do { crypto.getRandomValues(a); x = a[0]; } while (x >= lim); return x % n; }
 function hbGenerate(o) {
   if (o.mode === 'phrase') {
@@ -4669,19 +4670,19 @@ function genPassword(inputId) {
     '<div id="_g_out" style="font-family:monospace;font-size:15px;word-break:break-all;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--border);min-height:46px;user-select:all;"></div>' +
     '<div id="_g_str" style="font-size:11px;color:var(--text3);margin:6px 2px 12px;"></div>' +
     '<div id="_g_rand"><div style="font-size:12px;font-weight:700;margin-bottom:4px;">Lunghezza: <span id="_g_lv"></span></div><input type="range" id="_g_len" min="8" max="40" style="width:100%;margin-bottom:8px;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' + chk('_g_up', 'Maiuscole') + chk('_g_lo', 'Minuscole') + chk('_g_di', 'Numeri') + chk('_g_sy', 'Simboli') + chk('_g_am', 'Evita ambigui (O/0, l/1)') + '</div></div>' +
-    '<div id="_g_phr" style="display:none;"><div style="font-size:12px;font-weight:700;margin-bottom:4px;">Parole: <span id="_g_wv"></span></div><input type="range" id="_g_w" min="3" max="6" style="width:100%;margin-bottom:8px;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' + chk('_g_pdi', 'Aggiungi numero') + chk('_g_psy', 'Aggiungi simbolo') + '</div><div style="font-size:11px;color:var(--text3);margin-top:6px;">Facile da ricordare e da dettare, ma più lunga.</div></div>' +
+    '<div id="_g_phr" style="display:none;"><div style="font-size:12px;font-weight:700;margin-bottom:4px;">Parole: <span id="_g_wv"></span></div><input type="range" id="_g_w" min="4" max="8" style="width:100%;margin-bottom:8px;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' + chk('_g_pdi', 'Aggiungi numero') + chk('_g_psy', 'Aggiungi simbolo') + '</div><div style="font-size:11px;color:var(--text3);margin-top:6px;">Parole italiane scelte a caso tra 2048: facile da ricordare, e con 5 o più parole è robusta anche per il backup.</div></div>' +
     '<div style="display:flex;gap:8px;margin-top:16px;"><button id="_g_x" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">Annulla</button><button id="_g_re" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">🔄 Altra</button><button id="_g_ok" style="flex:1.4;padding:12px;border-radius:12px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Usa</button></div></div>';
   document.body.appendChild(ov);
   const $ = id => document.getElementById(id);
   const read = () => { o.len = +$('_g_len').value; o.up = $('_g_up').checked; o.lo = $('_g_lo').checked; o.di = o.mode === 'phrase' ? $('_g_pdi').checked : $('_g_di').checked; o.sy = o.mode === 'phrase' ? $('_g_psy').checked : $('_g_sy').checked; o.amb = $('_g_am').checked; o.words = +$('_g_w').value; };
-  const bits = p => { let c = 0; if (/[a-z]/.test(p)) c += 26; if (/[A-Z]/.test(p)) c += 26; if (/\d/.test(p)) c += 10; if (/[^A-Za-z0-9]/.test(p)) c += 24; return Math.round(p.length * Math.log2(c || 1)); };
+  const bits = p => { if (o.mode === 'phrase') return Math.round(o.words * 12 + (o.di ? 6.5 : 0) + (o.sy ? 3 : 0)); let c = 0; if (/[a-z]/.test(p)) c += 26; if (/[A-Z]/.test(p)) c += 26; if (/\d/.test(p)) c += 10; if (/[^A-Za-z0-9]/.test(p)) c += 24; return Math.round(p.length * Math.log2(c || 1)); };
   const paint = () => {
     $('_g_m1').style.cssText += o.mode === 'rand' ? ';background:var(--accent-bg);color:var(--accent);border:2px solid var(--accent)' : ';background:var(--surface);color:var(--text2);border:1px solid var(--border)';
     $('_g_m2').style.cssText += o.mode === 'phrase' ? ';background:var(--accent-bg);color:var(--accent);border:2px solid var(--accent)' : ';background:var(--surface);color:var(--text2);border:1px solid var(--border)';
     $('_g_rand').style.display = o.mode === 'rand' ? 'block' : 'none'; $('_g_phr').style.display = o.mode === 'phrase' ? 'block' : 'none';
     $('_g_lv').textContent = o.len; $('_g_wv').textContent = o.words;
   };
-  const gen = () => { read(); try { localStorage.setItem('hb_gen_opts', JSON.stringify(o)); } catch (e) {} cur = hbGenerate(o); $('_g_out').textContent = cur; const b = bits(cur); $('_g_str').textContent = 'Lunghezza ' + cur.length + ' · forza circa ' + b + ' bit — ' + (b >= 90 ? 'ottima' : b >= 60 ? 'buona' : 'debole'); paint(); };
+  const gen = () => { read(); try { localStorage.setItem('hb_gen_opts', JSON.stringify(o)); } catch (e) {} cur = hbGenerate(o); $('_g_out').textContent = cur; const b = bits(cur); $('_g_str').textContent = 'Lunghezza ' + cur.length + ' · forza circa ' + b + ' bit — ' + (b >= 70 ? 'ottima' : b >= 50 ? 'buona' : 'debole'); paint(); };
   $('_g_len').value = o.len; $('_g_up').checked = o.up; $('_g_lo').checked = o.lo; $('_g_am').checked = o.amb; $('_g_w').value = o.words;
   $('_g_di').checked = $('_g_pdi').checked = o.di; $('_g_sy').checked = $('_g_psy').checked = o.sy;
   ['_g_len', '_g_up', '_g_lo', '_g_di', '_g_sy', '_g_am', '_g_w', '_g_pdi', '_g_psy'].forEach(i => $(i).oninput = $(i).onchange = gen);
@@ -11287,14 +11288,14 @@ function hbPukGen() {
 }
 async function hbPukWrap(pw, puk) {
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveKey(hbPukNorm(puk), salt);
+  const key = await deriveKey(hbPukNorm(puk), salt, HB_KDF_NEW);
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(pw));
-  return { salt: _hbB64(salt), iv: _hbB64(iv), ct: _hbB64(ct) };
+  return { salt: _hbB64(salt), iv: _hbB64(iv), ct: _hbB64(ct), iter: HB_KDF_NEW };
 }
 async function hbPukUnwrap(rec, input) {
   try {
     if (!rec || hbPukNorm(input).length !== 25) return null;
-    const key = await deriveKey(hbPukNorm(input), _hbUnB64(rec.salt));
+    const key = await deriveKey(hbPukNorm(input), _hbUnB64(rec.salt), rec.iter);
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: _hbUnB64(rec.iv) }, key, _hbUnB64(rec.ct));
     return new TextDecoder().decode(pt);
   } catch (e) { return null; }
@@ -11375,15 +11376,15 @@ async function hbWipeDevice(reload) {
 
 async function hbEncryptBackupText(plain, pass) {
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveKey(pass, salt);
+  const key = await deriveKey(pass, salt, HB_KDF_NEW);
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plain));
-  const out = { format: 'homebull-enc-1', v: 14, salt: _hbB64(salt), iv: _hbB64(iv), ct: _hbB64(ct) };
+  const out = { format: 'homebull-enc-1', v: 14, iter: HB_KDF_NEW, salt: _hbB64(salt), iv: _hbB64(iv), ct: _hbB64(ct) };
   if (hbPuk()) { try { out.rec = await hbPukWrap(pass, hbPuk()); } catch (e) {} }
   return JSON.stringify(out);
 }
 async function hbDecryptBackupWith(bk, pass) {
   try {
-    const key = await deriveKey(pass, _hbUnB64(bk.salt));
+    const key = await deriveKey(pass, _hbUnB64(bk.salt), bk.iter);
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: _hbUnB64(bk.iv) }, key, _hbUnB64(bk.ct));
     return JSON.parse(new TextDecoder().decode(pt));
   } catch (e) { return null; }
@@ -11537,7 +11538,7 @@ async function driveBackupNow(silent=false) {
     const now = new Date();
     const dateStr = now.toISOString().slice(0,10); // es. 2026-06-10
     const fileName = `HomeBull-backup-${dateStr}.json`;
-    const payload = JSON.stringify({ version:'15.0.3', exportedAt: now.toISOString(), data }, null, 2);
+    const payload = JSON.stringify({ version:'15.1.0', exportedAt: now.toISOString(), data }, null, 2);
     let bodyText = payload; const _bpw = hbBackupPw();
     if (_bpw) { try { bodyText = await hbEncryptBackupText(payload, _bpw); } catch (e) { throw new Error('cifratura del backup non riuscita'); } }
     const blob = new Blob([bodyText], { type: 'application/json' });
@@ -12144,6 +12145,10 @@ function settingsExport(){
 }
 
 // ── Export cifrato (AES-256-GCM, chiave da password scelta al momento) ──
+function hbPwWeak(p) {
+  const cls = (/[a-z]/.test(p) ? 1 : 0) + (/[A-Z]/.test(p) ? 1 : 0) + (/\d/.test(p) ? 1 : 0) + (/[^A-Za-z0-9]/.test(p) ? 1 : 0);
+  return !(p.length >= 16 || (p.length >= 12 && cls >= 3));
+}
 function _hbAskPassword(title, confirmTwice) {
   return new Promise(resolve => {
     const ov = document.createElement('div');
@@ -12156,12 +12161,19 @@ function _hbAskPassword(title, confirmTwice) {
       '<div style="display:flex;gap:10px;"><button id="_hbpc" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">Annulla</button>' +
       '<button id="_hbpo" style="flex:1;padding:12px;border-radius:12px;border:none;background:var(--accent);color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">OK</button></div></div>';
     document.body.appendChild(ov);
+    if (confirmTwice) {
+      const p2 = document.getElementById('_hbp2'); const hint = document.createElement('div'); hint.id = '_hbp_hint'; hint.style.cssText = 'font-size:11px;color:var(--text3);margin:-4px 0 8px;line-height:1.5;'; hint.textContent = 'Consigliata: una frase di 5 parole oppure 16+ caratteri casuali.';
+      const gb = document.createElement('button'); gb.textContent = '⚡ Genera una frase sicura'; gb.style.cssText = 'width:100%;padding:10px;border-radius:12px;border:1px solid var(--accent);background:var(--accent-bg);color:var(--accent);font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:10px;';
+      gb.onclick = () => { const ph = hbGenerate({ mode: 'phrase', words: 5, di: true, sy: false }); const a = document.getElementById('_hbp1'); a.type = 'text'; p2.type = 'text'; a.value = ph; p2.value = ph; hint.style.color = '#10b981'; hint.textContent = '✅ Frase generata (~66 bit). Scrivila subito su carta: serve per ripristinare.'; ov._warned = true; };
+      p2.insertAdjacentElement('afterend', hint); hint.insertAdjacentElement('afterend', gb);
+    }
     document.getElementById('_hbp1').focus();
     document.getElementById('_hbpc').onclick = () => { ov.remove(); resolve(null); };
     document.getElementById('_hbpo').onclick = () => {
       const p1 = document.getElementById('_hbp1').value;
       if (p1.length < 6) { showToast('Almeno 6 caratteri'); return; }
       if (confirmTwice && p1 !== document.getElementById('_hbp2').value) { showToast('Le password non coincidono'); return; }
+      if (confirmTwice && hbPwWeak(p1) && !ov._warned) { ov._warned = true; const h = document.getElementById('_hbp_hint'); if (h) { h.style.color = '#ef4444'; h.textContent = '⚠️ Password debole: chi ruba il file può provarne milioni al secondo. Genera una frase, oppure tocca OK di nuovo per usarla comunque.'; } return; }
       ov.remove(); resolve(p1);
     };
   });
@@ -12179,9 +12191,9 @@ async function settingsExportEncrypted() {
     const plain = JSON.stringify({version:'13.0.0',exportedAt:new Date().toISOString(),data});
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const key = await deriveKey(pass, salt);
+    const key = await deriveKey(pass, salt, HB_KDF_NEW);
     const ct = await crypto.subtle.encrypt({name:'AES-GCM',iv}, key, new TextEncoder().encode(plain));
-    const out = JSON.stringify({format:'homebull-enc-1', salt:_hbB64(salt), iv:_hbB64(iv), ct:_hbB64(ct)});
+    const out = JSON.stringify({format:'homebull-enc-1', iter:HB_KDF_NEW, salt:_hbB64(salt), iv:_hbB64(iv), ct:_hbB64(ct)});
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([out],{type:'application/json'}));
     a.download='homebull-cifrato-'+new Date().toISOString().slice(0,10)+'.json';
@@ -12195,7 +12207,7 @@ async function hbDecryptBackupFile(bk) {
   const pass = await _hbAskPassword('🔓 Password del file cifrato', false);
   if (!pass) return null;
   try {
-    const key = await deriveKey(pass, _hbUnB64(bk.salt));
+    const key = await deriveKey(pass, _hbUnB64(bk.salt), bk.iter);
     const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:_hbUnB64(bk.iv)}, key, _hbUnB64(bk.ct));
     return JSON.parse(new TextDecoder().decode(pt));
   } catch(e) { showToast('⚠️ Password errata o file danneggiato'); return null; }
@@ -13559,7 +13571,7 @@ document.addEventListener('keydown', (e) => {
           <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;">
             <div style="width:72px;height:72px;border-radius:22px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 14px;">🏠</div>
             <div style="font-size:13px;font-weight:700;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;">Pro v13</div>
-            <div style="font-size:22px;font-weight:900;color:var(--accent);letter-spacing:0.04em;margin-top:4px;" id="settings-version-badge">v15.0.3</div>
+            <div style="font-size:22px;font-weight:900;color:var(--accent);letter-spacing:0.04em;margin-top:4px;" id="settings-version-badge">v15.1.0</div>
           </div>
           <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;">
             <div style="font-size:12px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">Funzionalità</div>
