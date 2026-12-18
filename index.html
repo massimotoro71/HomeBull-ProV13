@@ -1986,7 +1986,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
   </div>
   <h1 class="auth-title">HomeBull</h1>
   <p class="auth-sub">Il tuo vault personale, sempre cifrato</p>
-  <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:-8px;margin-bottom:4px;letter-spacing:0.05em;">v15.1.0</div>
+  <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:-8px;margin-bottom:4px;letter-spacing:0.05em;">v15.2.0</div>
   <div class="auth-card">
 
     <!-- STEP 3: PIN MASTER -->
@@ -2057,7 +2057,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
         <div class="sidebar-logo-text">HomeBull</div>
         <div>
           <div class="sidebar-logo-ver">Pro v13</div>
-          <div class="sidebar-logo-ver" style="color:var(--accent);font-size:9px;">v15.1.0</div>
+          <div class="sidebar-logo-ver" style="color:var(--accent);font-size:9px;">v15.2.0</div>
         </div>
       </div>
     </div>
@@ -2161,7 +2161,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
         </div>
         <div style="position:relative;margin:10px 0 18px;">
           <div onclick="toggleSyncDropdown()" style="display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:3px 10px;cursor:pointer;">
-            <span style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:0.04em;" id="home-version-badge">v15.1.0</span><span id="sync-time-badge" style="font-size:10px;color:var(--text3);margin-left:8px;"></span>
+            <span style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:0.04em;" id="home-version-badge">v15.2.0</span><span id="sync-time-badge" style="font-size:10px;color:var(--text3);margin-left:8px;"></span>
             <span style="font-size:9px;color:var(--text3);margin-left:2px;">▾</span>
           </div>
           <div id="sync-dropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:50;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:240px;box-shadow:0 8px 24px rgba(0,0,0,0.3);">
@@ -3118,7 +3118,7 @@ let _autolockTimer   = null;
 
 // ── State ──────────────────────────────────────────────────
 const HB = {
-  version: 'v15.1.0',
+  version: 'v15.2.0',
   currentTab: 'home',
   authState: 'pin-setup', // pin-setup | pin-login
   user: null,           // { email, uid }
@@ -4491,12 +4491,14 @@ function hbSyncPopup() {
     '<div style="font-size:16px;font-weight:800;margin-bottom:8px;">' + (st === 'conflict' ? '🔴 Dati diversi su Drive e qui' : '🔵 Backup più recente su Drive') + '</div>' +
     '<div style="font-size:13px;color:var(--text2);line-height:1.6;">Su Drive c\'è un backup più nuovo' + (when ? ' (<b>' + hbEsc(when) + '</b>' + (inf.dev ? ', fatto da <b>' + hbEsc(inf.dev) + '</b>' : '') + ')' : '') + ' dei dati che vedi qui.' +
     (st === 'conflict' ? '<br><br><span style="color:#f97316;">Hai anche <b>modifiche non salvate</b> su questo dispositivo: se fai un backup adesso, cancelli quelle fatte altrove.</span>' : '<br><br>Questi dati potrebbero essere vecchi.') + '</div>' +
-    '<button id="_sy_rest" style="' + bs + 'border:none;background:var(--accent);color:#fff;">⬇️ Ripristina da Drive</button>' +
+    (st === 'conflict' ? '<button id="_sy_merge" style="' + bs + 'border:none;background:var(--accent);color:#fff;">🔀 Unisci le modifiche (consigliato)</button>' : '') +
+    '<button id="_sy_rest" style="' + bs + (st === 'conflict' ? 'border:1px solid var(--border);background:var(--surface);color:var(--text);' : 'border:none;background:var(--accent);color:#fff;') + '">⬇️ Ripristina da Drive' + (st === 'conflict' ? ' (perdi le modifiche di qui)' : '') + '</button>' +
     (st === 'conflict' ? '<button id="_sy_keep" style="' + bs + 'border:1px solid var(--border);background:var(--surface);color:var(--text);">Tieni questi dati e fai backup</button>' : '') +
     '<button id="_sy_later" style="' + bs + 'border:1px solid var(--border);background:transparent;color:var(--text3);">Decido dopo</button></div>';
   document.body.appendChild(ov);
   document.getElementById('_sy_later').onclick = () => ov.remove();
   document.getElementById('_sy_rest').onclick = () => { ov.remove(); driveRestoreNow(); };
+  const _m = document.getElementById('_sy_merge'); if (_m) _m.onclick = () => { ov.remove(); hbMergeFromDrive(); };
   const k = document.getElementById('_sy_keep');
   if (k) k.onclick = () => { if (confirm('Fare il backup adesso sovrascrive il backup più recente su Drive con i dati di questo dispositivo. Continuare?')) { ov.remove(); window._hbSyncBlock = false; driveBackupNow(false); } };
 }
@@ -4785,6 +4787,7 @@ const _HB_SET_IDX = [
   ['Password del backup su Drive', 'cifrato cifratura', 'cloud', 'drive-enc-btn'],
   ['Codice di emergenza PUK', 'puk reset emergenza', 'cloud', 'drive-puk-btn'],
   ['Verifica ultimo backup e spazio', 'controllo test prova', 'cloud', null],
+  ['Confronta e unisci con Drive', 'sincronizza conflitto differenze unisci merge', 'cloud', null],
   ['Tema chiaro / scuro', 'colori accento sfondo grafica', 'grafica', null],
   ['Densità, animazioni, font', 'compatta spaziatura grandezza', 'grafica', null],
   ['Timeline scadenze in Home', 'home grafica', 'grafica', 'timeline-btn'],
@@ -4828,6 +4831,137 @@ function hbRenderHealth(force) {
   const col = bad === 0 ? '#10b981' : bad <= 2 ? '#f59e0b' : '#ef4444';
   box.style.display = 'block';
   box.innerHTML = '<div onclick="hbShowChecklist()" style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-left:4px solid ' + col + ';border-radius:14px;cursor:pointer;"><div style="font-size:20px;">🩺</div><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:800;">Salute dell\'app: ' + (chk.length - bad) + ' su ' + chk.length + ' a posto</div><div style="font-size:11px;color:var(--text3);">' + (bad ? bad + ' ' + (bad === 1 ? 'cosa da sistemare' : 'cose da sistemare') + ' — tocca per vedere' : 'Tutto in ordine') + '</div></div><div style="color:var(--text3);">›</div></div>';
+}
+
+// ═══ v15.2: UNIONE con Drive (3-way merge voce per voce) ═══
+const _HB_MG_ITEMS = { hb13_passwords: 'pw', hb13_notes: 'note', hb13_otp_accounts: 'otp', hb13_cards: 'card', hb13_wifi: 'wifi', hb13_finance: 'fin', hb13_server: 'srv' };
+const _HB_MG_CATS = ['hb13_pw_cats', 'hb13_otp_cats', 'hb13_server_cats'];
+function _mgRead(k) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v; } catch (e) { return null; } }
+function _mgArr(v) { return Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && x.id != null) : []; }
+function _mgStable(o) { return JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v)) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v); }
+function _mgTs(x) { return Math.max(Date.parse(x.updatedAt) || 0, Date.parse(x.deletedAt) || 0, Date.parse(x.createdAt) || 0); }
+function _mgName(t, x) { try { return hbTrashName(t, x); } catch (e) { return x.title || x.name || x.label || x.ssid || 'Voce'; } }
+// registra gli id presenti al momento dell'ultimo allineamento con Drive (serve a capire cosa è stato ELIMINATO e cosa è NUOVO)
+function hbSyncBaseSave() {
+  try {
+    const b = { ts: Date.now() };
+    Object.keys(_HB_MG_ITEMS).concat(_HB_MG_CATS).forEach(k => { b[k] = _mgArr(_mgRead(k)).map(x => x.id); });
+    localStorage.setItem('hb_sync_base', JSON.stringify(b));
+  } catch (e) {}
+}
+function hbMergePlan(rd, remoteAt) {
+  let base = null; try { base = JSON.parse(localStorage.getItem('hb_sync_base') || 'null'); } catch (e) {}
+  const hasBase = !!(base && base.ts), baseTs = hasBase ? base.ts : 0;
+  const sum = { newRemote: [], newerRemote: [], newLocal: [], newerLocal: [], delRemote: [], delLocal: [], hasBase };
+  const merged = {}, newTrash = [];
+  const remAt = remoteAt ? Date.parse(remoteAt) || 0 : 0;
+  const mergeList = (k, t, track) => {
+    const loc = _mgArr(_mgRead(k)), rem = _mgArr(rd[k]);
+    const L = new Map(loc.map(x => [x.id, x])), R = new Map(rem.map(x => [x.id, x]));
+    const bs = new Set((base && base[k]) || []), out = [];
+    const keyLocalNewer = (_getLocalTs(k) || 0) >= remAt;
+    for (const [id, l] of L) {
+      const r = R.get(id);
+      if (!r) {
+        if (hasBase && bs.has(id) && _mgTs(l) <= baseTs) { if (track) { sum.delRemote.push(_mgName(t, l)); newTrash.push({ tid: 'tr_mg_' + id, t, item: l, at: new Date().toISOString() }); } continue; }
+        out.push(l); if (track && !bs.has(id)) sum.newLocal.push(_mgName(t, l)); else if (track && _mgTs(l) > baseTs) sum.newerLocal.push(_mgName(t, l));
+      } else if (_mgStable(l) === _mgStable(r)) out.push(l);
+      else {
+        const tl = _mgTs(l), tr = _mgTs(r);
+        const takeRemote = tr > tl || (tr === tl && !keyLocalNewer);
+        if (takeRemote) { out.push(r); if (track) sum.newerRemote.push(_mgName(t, r)); } else { out.push(l); if (track) sum.newerLocal.push(_mgName(t, l)); }
+      }
+    }
+    for (const [id, r] of R) {
+      if (L.has(id)) continue;
+      if (hasBase && bs.has(id) && _mgTs(r) <= baseTs) { if (track) sum.delLocal.push(_mgName(t, r)); continue; }
+      out.push(r); if (track) sum.newRemote.push(_mgName(t, r));
+    }
+    if (_mgStable(out) !== _mgStable(loc)) merged[k] = out;
+  };
+  Object.entries(_HB_MG_ITEMS).forEach(([k, t]) => mergeList(k, t, true));
+  _HB_MG_CATS.forEach(k => mergeList(k, 'cat', false));
+  // cestino: unione per tid + voci eliminate altrove
+  const lt = _mgArr((_mgRead('hb13_trash') || []).map(x => Object.assign({ id: x.tid }, x))), rt = _mgArr((rd.hb13_trash || []).map(x => Object.assign({ id: x.tid }, x)));
+  const tmap = new Map(); lt.concat(newTrash.map(x => Object.assign({ id: x.tid }, x)), rt).forEach(x => { if (!tmap.has(x.id)) tmap.set(x.id, x); });
+  const tOut = [...tmap.values()].map(x => { const c = Object.assign({}, x); delete c.id; return c; }).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 300);
+  if (_mgStable(tOut) !== _mgStable(_mgRead('hb13_trash') || [])) merged.hb13_trash = tOut;
+  // allegati: aggiungo solo quelli di note che esistono ancora
+  const att = _mgRead('hb13_note_att') || {}, ratt = rd.hb13_note_att || {};
+  const noteIds = new Set(_mgArr(merged.hb13_notes || _mgRead('hb13_notes')).map(n => n.id));
+  const att2 = Object.assign({}, att); let attCh = false;
+  Object.keys(ratt).forEach(k => { if (k === '_k') { if (!att2._k) { att2._k = ratt._k; attCh = true; } return; } if (!(k in att2) && noteIds.has(k)) { att2[k] = ratt[k]; attCh = true; } });
+  if (attCh) merged.hb13_note_att = att2;
+  // scheda emergenza: se qui manca, prendo quella di Drive
+  if (!localStorage.getItem('hb13_emergency') && rd.hb13_emergency) merged.hb13_emergency = rd.hb13_emergency;
+  const hasChanges = Object.keys(merged).length > 0;
+  const incoming = sum.newRemote.length + sum.newerRemote.length + sum.delRemote.length;
+  return { merged, sum, hasChanges, incoming };
+}
+function hbMergeSummaryHtml(sum) {
+  const sec = (ic, title, arr, col) => { if (!arr.length) return ''; const shown = arr.slice(0, 6).map(n => '<div style="font-size:12px;color:var(--text2);padding:1px 0;">· ' + hbEsc(n) + '</div>').join('') + (arr.length > 6 ? '<div style="font-size:11px;color:var(--text3);">…e altre ' + (arr.length - 6) + '</div>' : ''); return '<div style="margin-top:10px;"><div style="font-size:12px;font-weight:800;color:' + col + ';">' + ic + ' ' + title + ' (' + arr.length + ')</div>' + shown + '</div>'; };
+  return sec('⬇️', 'Nuove da Drive (le aggiungo qui)', sum.newRemote, '#10b981') +
+    sec('✏️', 'Più recenti su Drive (aggiorno qui)', sum.newerRemote, '#6366f1') +
+    sec('🗑️', 'Eliminate sull\'altro dispositivo (le tolgo qui, restano nel Cestino)', sum.delRemote, '#f97316') +
+    sec('💻', 'Nuove solo qui (restano)', sum.newLocal, 'var(--text2)') +
+    sec('✏️', 'Modificate qui, più recenti (restano)', sum.newerLocal, 'var(--text2)') +
+    sec('🗑️', 'Eliminate qui (restano eliminate, non le riporto)', sum.delLocal, 'var(--text3)');
+}
+function hbMergeShow(bk) {
+  document.getElementById('hb-ver-ov')?.remove(); document.getElementById('_sy_ov')?.remove(); document.getElementById('_mg_ov')?.remove();
+  if (!bk || !bk.data) { showToast('⚠️ Backup non valido'); return; }
+  const plan = hbMergePlan(bk.data, bk.exportedAt);
+  const ov = document.createElement('div'); ov.id = '_mg_ov';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,0.75);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:20px;overflow-y:auto;';
+  const bs = 'width:100%;padding:13px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px;';
+  const when = bk.exportedAt ? new Date(bk.exportedAt).toLocaleString('it-IT') : '';
+  const s = plan.sum;
+  const none = !plan.hasChanges;
+  ov.innerHTML = '<div style="background:var(--bg2);border-radius:20px;padding:22px;max-width:400px;width:100%;border:1px solid var(--border);">' +
+    '<div style="font-size:16px;font-weight:800;margin-bottom:4px;">🔀 Unisci con Drive</div>' +
+    '<div style="font-size:12px;color:var(--text3);margin-bottom:6px;">Backup' + (when ? ' del ' + hbEsc(when) : '') + '</div>' +
+    (none ? '<div style="font-size:13px;color:var(--text2);line-height:1.6;margin-top:10px;">✅ Niente da unire: questo dispositivo ha già tutto quello che c\'è su Drive.' + ((s.newLocal.length + s.newerLocal.length) ? '<br>Hai però ' + (s.newLocal.length + s.newerLocal.length) + ' modifiche solo qui: fai "Backup ora" per salvarle.' : '') + '</div>' : hbMergeSummaryHtml(s)) +
+    (!s.hasBase ? '<div style="font-size:11px;color:#f97316;margin-top:12px;line-height:1.5;">ℹ️ È la prima unione su questo dispositivo: aggiungo e aggiorno, ma non propago le eliminazioni (da ora in poi sì).</div>' : '') +
+    (none ? '' : '<div style="font-size:11px;color:var(--text3);margin-top:12px;line-height:1.5;">Prima di unire faccio una copia di sicurezza (si annulla da Backup → Locale). Poi salvo il risultato anche su Drive, così i dispositivi tornano allineati.</div>') +
+    (none ? '' : '<button id="_mg_go" style="' + bs + 'border:none;background:var(--accent);color:#fff;">🔀 Unisci e salva su Drive</button>') +
+    '<button id="_mg_x" style="' + bs + 'border:1px solid var(--border);background:var(--surface);color:var(--text2);">' + (none ? 'Chiudi' : 'Annulla') + '</button></div>';
+  document.body.appendChild(ov);
+  document.getElementById('_mg_x').onclick = () => ov.remove();
+  const go = document.getElementById('_mg_go');
+  if (go) go.onclick = async () => { go.disabled = true; go.textContent = 'Unisco…'; await hbMergeApply(plan); ov.remove(); };
+}
+async function hbMergeApply(plan) {
+  try {
+    if (!hbSnapshotTake('prima dell\'unione con Drive')) showToast('ℹ️ Spazio insufficiente per la copia di sicurezza: procedo senza');
+    Object.entries(plan.merged).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
+    window._hbSyncBlock = false;
+    const before = localStorage.getItem('hb_drive_backup_ts');
+    await driveBackupNow(false);
+    if (localStorage.getItem('hb_drive_backup_ts') !== before) { hbSyncBaseSave(); showToast('✅ Unione completata e salvata su Drive'); }
+    else showToast('⚠️ Uniti qui, ma il salvataggio su Drive non è riuscito: premi "Backup ora"');
+    setTimeout(() => location.reload(), 1500);
+  } catch (e) { showToast('⚠️ Unione non riuscita: ' + (e.message || e)); }
+}
+async function hbMergeFromDrive(fileId) {
+  try {
+    showToast('☁️ Scarico il backup da confrontare…');
+    const token = _driveBackupToken || await driveGetBackupToken();
+    if (!fileId) {
+      const files = await _hbDriveListAll(token, "name contains 'HomeBull-backup-' and trashed=false", 'id,name,modifiedTime');
+      files.sort((a, b) => b.name.localeCompare(a.name) || new Date(b.modifiedTime) - new Date(a.modifiedTime));
+      if (!files.length) { showToast('Nessun backup su Drive'); return; }
+      fileId = files[0].id;
+    }
+    const dl = await fetch('https://www.googleapis.com/drive/v3/files/' + fileId + '?alt=media', { headers: { Authorization: 'Bearer ' + token } });
+    if (!dl.ok) throw new Error('Download HTTP ' + dl.status);
+    let bk = await dl.json();
+    if (bk.format === 'homebull-enc-1') {
+      let dec = hbBackupPw() ? await hbDecryptBackupWith(bk, hbBackupPw()) : null;
+      if (!dec) { const a = await hbAskAndDecrypt(bk); dec = a ? a.bk : null; }
+      if (!dec) return; bk = dec;
+    }
+    hbMergeShow(bk);
+  } catch (e) { showToast('⚠️ Confronto non riuscito: ' + (e.message || e)); }
 }
 
 function hbOpenBackupSettings() { openSettings(); setTimeout(() => { try { settingsPage('backup'); } catch(e){} }, 200); }
@@ -11486,14 +11620,18 @@ async function hbBackupVerify() {
     lines += row(enc ? true : false, enc ? 'Cifrato, si apre con la tua password ✔' : 'NON cifrato: chi ha accesso al tuo Drive può leggerlo. Imposta la password del backup.');
     if (!bk.data) { body.innerHTML = lines + row(false, 'Il file non contiene dati validi.'); return; }
     const names = { hb13_passwords: 'Password', hb13_otp_accounts: 'OTP', hb13_notes: 'Archivio', hb13_server: 'Server', hb13_cards: 'Carte', hb13_finance: 'Conti', hb13_wifi: 'Wi-Fi' };
-    let diffs = [];
-    const cnt = Object.entries(names).map(([k, n]) => {
-      const nb = _hbCountIn(bk.data[k]), nl = _hbCountIn(localStorage.getItem(k));
-      if (nb !== nl) diffs.push(n + ' ' + nb + ' nel backup / ' + nl + ' qui');
-      return n + ' ' + nb;
-    }).join(' · ');
+    const cnt = Object.entries(names).map(([k, n]) => n + ' ' + _hbCountIn(bk.data[k])).join(' · ');
     lines += row(true, 'Contiene: ' + cnt);
-    lines += diffs.length ? row(null, 'Differenze con i dati su questo dispositivo (normali se hai modificato dopo il backup): ' + diffs.join('; ')) : row(true, 'Coincide con i dati di questo dispositivo');
+    try {
+      const pl = hbMergePlan(bk.data, bk.exportedAt), sm = pl.sum, a = sm.newRemote.length + sm.newerRemote.length + sm.delRemote.length, b = sm.newLocal.length + sm.newerLocal.length;
+      window._hbVerBk = bk;
+      if (!pl.hasChanges && !b) lines += row(true, 'Coincide con i dati di questo dispositivo');
+      else {
+        lines += row(null, '<b>Differenze rispetto a questo dispositivo</b>' + (a ? '<br>⬇️ Su Drive: ' + a + ' voci nuove, più recenti o eliminate altrove' : '') + (b ? '<br>💻 Solo qui: ' + b + ' voci nuove o modificate non ancora salvate' : '') + hbMergeSummaryHtml(sm));
+        if (pl.hasChanges) lines += '<button onclick="hbMergeShow(window._hbVerBk)" style="width:100%;margin:6px 0 4px;padding:12px;border-radius:12px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">🔀 Unisci con Drive</button>';
+        else lines += row(null, 'Fai "Backup ora" per salvare le tue modifiche su Drive.');
+      }
+    } catch (e) { lines += row(null, 'Confronto dettagliato non disponibile'); }
     // allegati
     const refs = []; const attData = bk.data.hb13_note_att || {};
     Object.keys(attData).forEach(k => { if (k !== '_k' && Array.isArray(attData[k])) attData[k].forEach(a => { if (a.driveId) refs.push(a.driveId); }); });
@@ -11538,7 +11676,7 @@ async function driveBackupNow(silent=false) {
     const now = new Date();
     const dateStr = now.toISOString().slice(0,10); // es. 2026-06-10
     const fileName = `HomeBull-backup-${dateStr}.json`;
-    const payload = JSON.stringify({ version:'15.1.0', exportedAt: now.toISOString(), data }, null, 2);
+    const payload = JSON.stringify({ version:'15.2.0', exportedAt: now.toISOString(), data }, null, 2);
     let bodyText = payload; const _bpw = hbBackupPw();
     if (_bpw) { try { bodyText = await hbEncryptBackupText(payload, _bpw); } catch (e) { throw new Error('cifratura del backup non riuscita'); } }
     const blob = new Blob([bodyText], { type: 'application/json' });
@@ -11591,6 +11729,7 @@ async function driveBackupNow(silent=false) {
     if (folders) setTimeout(() => driveMoveOldBackups(token, folders.backup), 3000);
     setTimeout(() => noteAttSyncPending(false), 6000);
     localStorage.setItem('hb_drive_backup_ts', now.toISOString());
+    try { hbSyncBaseSave(); } catch (e) {}
     window._hbSyncBlock = false; window._hbSyncState = 'ok'; try { hbSyncPaint(); } catch (e) {}
     if (!silent) showToast('✅ Backup su Drive completato!');
     driveUpdateBackupUI();
@@ -11698,8 +11837,10 @@ async function driveDoRestore(fileId, dateLabel, btn) {
       <button id="_drc2" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">Annulla</button>
       <button id="_dro2" style="flex:1;padding:12px;border-radius:12px;border:none;background:var(--accent);color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">Ripristina</button>
     </div>
+    <button id="_drm2" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--accent);background:var(--accent-bg);color:var(--accent);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">🔀 Unisci invece di sovrascrivere</button>
   </div>`;
   document.body.appendChild(ov);
+  document.getElementById('_drm2').onclick = () => { ov.remove(); hbMergeFromDrive(fileId); };
   document.getElementById('_drc2').onclick = () => ov.remove();
   document.getElementById('_dro2').onclick = async () => {
     ov.remove();
@@ -11720,6 +11861,7 @@ async function driveDoRestore(fileId, dateLabel, btn) {
       if (_usedPw) { try { localStorage.setItem('hb13_backup_pw', JSON.stringify(_usedPw)); } catch (e) {} }
       if (_usedPuk) { try { localStorage.setItem('hb13_puk', _usedPuk); } catch (e) {} }
       localStorage.setItem('hb_drive_backup_ts', new Date().toISOString());
+      try { hbSyncBaseSave(); } catch (e) {}
       localStorage.setItem('hb_drive_restore_ts', new Date().toISOString());
       window._driveRemoteNewerDetected = false;
       showToast('✅ Ripristino completato — ricarico...');
@@ -13380,6 +13522,7 @@ document.addEventListener('keydown', (e) => {
             </div>
             <button id="drive-puk-btn" onclick="hbPukMenu()" style="margin-top:10px;width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">🆘 Codice di emergenza (PUK)</button>
             <button onclick="hbBackupVerify()" style="margin-top:10px;width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">🔎 Verifica ultimo backup e spazio</button>
+            <button onclick="hbMergeFromDrive()" style="margin-top:10px;width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">🔀 Confronta e unisci con Drive</button>
           </div>
         </div>
       </div>
@@ -13571,7 +13714,7 @@ document.addEventListener('keydown', (e) => {
           <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;">
             <div style="width:72px;height:72px;border-radius:22px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 14px;">🏠</div>
             <div style="font-size:13px;font-weight:700;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;">Pro v13</div>
-            <div style="font-size:22px;font-weight:900;color:var(--accent);letter-spacing:0.04em;margin-top:4px;" id="settings-version-badge">v15.1.0</div>
+            <div style="font-size:22px;font-weight:900;color:var(--accent);letter-spacing:0.04em;margin-top:4px;" id="settings-version-badge">v15.2.0</div>
           </div>
           <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;">
             <div style="font-size:12px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">Funzionalità</div>
